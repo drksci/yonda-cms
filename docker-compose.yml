@@ -1,0 +1,40 @@
+services:
+  database:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: yonda_postgres
+    restart: unless-stopped
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_USER: ${DB_USER:-yonda}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-yonda_secret_pw}
+      POSTGRES_DB: ${DB_DATABASE:-yonda_cms}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/init.sql
+
+  cms:
+    image: directus/directus:11.4.0
+    container_name: yonda_directus
+    restart: unless-stopped
+    ports:
+      - '8055:8055'
+    environment:
+      KEY: ${DIRECTUS_KEY:-225df2c0-82d2-4309-b4be-fbfe3548972e}
+      SECRET: ${DIRECTUS_SECRET:-c8e9b62a-ecff-45ec-b17d-74d3cf5a2663}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@yonda.wiki}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123456}
+      DB_CLIENT: 'pg'
+      DB_HOST: 'database'
+      DB_PORT: '5432'
+      DB_USER: ${DB_USER:-yonda}
+      DB_PASSWORD: ${DB_PASSWORD:-yonda_secret_pw}
+      DB_DATABASE: ${DB_DATABASE:-yonda_cms}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8055}
+      CORS_ENABLED: 'true'
+      CORS_ORIGIN: 'true'
+    depends_on:
+      - database
+    volumes:
+      - ./uploads:/directus/uploads
+      - ./extensions:/directus/extensions

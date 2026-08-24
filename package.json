@@ -1,0 +1,17 @@
+{
+  "name": "yonda-cms",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Headless Geo-CMS and multi-tenant curation platform for Yonda",
+  "scripts": {
+    "dev": "docker compose up -d",
+    "down": "docker compose down",
+    "logs": "docker compose logs -f"
+  },
+  "dependencies": {
+    "@directus/sdk": "^18.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}
